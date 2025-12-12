@@ -1,0 +1,783 @@
+{
+  "name": "AI Agent KIT",
+  "version": "1",
+  "items": [
+    {
+      "type": "http",
+      "name": "Call AI Agent",
+      "filename": "Call AI Agent.bru",
+      "seq": 13,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "http://10.38.71.129:8000/agent/message",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          },
+          {
+            "name": "Authorization",
+            "value": "{{AUTHORIZATION}}",
+            "enabled": false
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n    \"auth\": \"{{AUTHORIZATION}}\",\n    \"provider_edc_endpoint\": \"{{PROVIDER_EDC_ENDPOINT}}\",\n    \"agent_card_without_url\": {{AGENT_CARD_JSON}},\n    \"message\": \"hi\"\n}",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test('Response status code is 200', () => {\n    expect(res.getStatus()).to.equal(200);\n});\nvar expected = JSON.stringify(JSON.parse(bru.getCollectionVar('JSON_CONTENT')));\nvar actual =  JSON.stringify(res.getBody());\n\ntest('Validation Transfer ', () => {\n    expect(expected).to.eql(actual);\n});"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Create Asset",
+      "filename": "Create Asset.bru",
+      "seq": 1,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "http://10.38.71.129/alice/management/v3/assets",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"@context\": [\n        \"https://w3id.org/edc/connector/management/v0.0.1\"\n    ],\n  \"@id\": \"{{ASSET_ID}}\",\n  \"@type\": \"Asset\",\n  \"properties\": {\n    \"name\": \"AI Agent KIT Demo\",\n    \"description\": \"AI Agent KIT Demo Asset\",\n    \"serviceOffering\": {\n      \"type\": \"AI Agent\",\n      \"subType\": \"A2A\",\n      \"details\": {\n        \"provider\": \"Company A\",\n        \"agentSkill\": \"Provide product data of Company A\",\n        \"description\": \"Answer information regarding all products\",\n        \"agentCardWithoutUrl\": \"{\\\"name\\\":\\\"Hello World Agent\\\",\\\"description\\\":\\\"Just a hello world agent\\\",\\\"version\\\":\\\"1.0.0\\\",\\\"default_input_modes\\\":[\\\"text\\\"],\\\"default_output_modes\\\":[\\\"text\\\"],\\\"capabilities\\\":{\\\"streaming\\\":false},\\\"skills\\\":[{\\\"id\\\":\\\"hello_world\\\",\\\"name\\\":\\\"Returns hello world\\\",\\\"description\\\":\\\"just returns hello world\\\",\\\"tags\\\":[\\\"hello world\\\"],\\\"examples\\\":[\\\"hi\\\",\\\"hello world\\\"]}],\\\"supports_authenticated_extended_card\\\":false}\"\n      }\n    }\n  },\n  \"dataAddress\": {\n    \"@type\": \"DataAddress\",\n    \"type\": \"HttpData\",\n     \"baseUrl\": \"http://helloworld-agent.mxd.svc.cluster.local:9999\",\n    \"edc:method\": \"POST\",\n    \"edc:proxyBody\": \"true\",\n    \"edc:proxyPath\": \"true\"\n }\n}",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test(\"Status code is 200\", function () {\n    expect(res.getStatus()).to.equal(200);\n});\ntest(\"Asset Created\", function () {\n    var jsonData = res.getBody();\n    var expectedId = bru.getCollectionVar(\"ASSET_ID\");\n    expect(jsonData[\"@id\"]).to.eql(expectedId)\n});"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Create Contract Definition",
+      "filename": "Create Contract Definition.bru",
+      "seq": 5,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{PROVIDER_MANAGEMENT_URL}}/v3/contractdefinitions",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n   \"@context\": [\n        \"https://w3id.org/edc/connector/management/v0.0.1\"\n    ],\n  \"@id\": \"{{CONTRACT_DEFINITION_ID}}\",\n  \"@type\": \"ContractDefinition\",\n  \"accessPolicyId\": \"{{POLICY_ID}}\",\n  \"contractPolicyId\": \"{{POLICY_ID}}\",\n  \"assetsSelector\": {\n    \"@type\": \"CriterionDto\",\n    \"operandLeft\": \"{{EDC_NAMESPACE}}id\",\n    \"operator\": \"=\",\n    \"operandRight\": \"{{ASSET_ID}}\"\n  }\n}",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "\ntest(\"Status code is 200\", function () {\n    expect(res.getStatus()).to.equal(200);\n});\ntest(\"Contract Definition Created\", function () {\n    var jsonData = res.getBody();\n    var expectedId = bru.getCollectionVar(\"CONTRACT_DEFINITION_ID\");\n    expect(jsonData[\"@id\"]).to.eql(expectedId)\n});"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Create Policy",
+      "filename": "Create Policy.bru",
+      "seq": 3,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{PROVIDER_MANAGEMENT_URL}}/v3/policydefinitions",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"@context\": [\n        \"https://w3id.org/edc/connector/management/v0.0.1\"\n    ],\n  \"@type\": \"PolicyDefinition\",\n  \"@id\": \"{{POLICY_ID}}\",\n  \"policy\": {\n    \"@type\": \"odrl:Set\",\n    \"odrl:permission\": [\n      {\n        \"odrl:action\": \"USE\",\n        \"odrl:constraint\": {\n          \"@type\": \"LogicalConstraint\",\n          \"odrl:or\": [\n            {\n              \"@type\": \"Constraint\",\n              \"odrl:leftOperand\": \"BusinessPartnerNumber\",\n              \"odrl:operator\": {\n                \"@id\": \"odrl:eq\"\n              },\n              \"odrl:rightOperand\": \"{{CONSUMER_ID}}\"\n            }\n          ]\n        }\n      }\n    ]\n  }\n}",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test(\"Status Code is 200\", function () {\n    expect(res.getStatus()).to.equal(200);\n});\ntest(\"Policy Created\", function () {\n    var jsonData = res.getBody();\n    var expectedId = bru.getCollectionVar(\"POLICY_ID\");\n    expect(jsonData[\"@id\"]).to.eql(expectedId)\n});"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Get Asset by ID",
+      "filename": "Get Asset by ID.bru",
+      "seq": 2,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{PROVIDER_MANAGEMENT_URL}}/v3/assets/{{ASSET_ID}}",
+        "method": "GET",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "none",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test(\"Status Code is 200\", function () {\n    expect(res.getStatus()).to.equal(200);\n});\n\ntest(\"Get Asset by ID\", function () {\n    var jsonData = res.getBody();\n    var expectedId = bru.getCollectionVar(\"ASSET_ID\");\n    expect(jsonData[\"@id\"]).to.eql(expectedId)\n});\n"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Get Contract Definitiion by ID",
+      "filename": "Get Contract Definitiion by ID.bru",
+      "seq": 6,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{PROVIDER_MANAGEMENT_URL}}/v3/contractdefinitions/{{CONTRACT_DEFINITION_ID}}",
+        "method": "GET",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "none",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test(\"Status code is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\ntest(\"Get Contract Definition by ID\", function () {\n  var jsonData = res.getBody();\n   var expectedId = bru.getCollectionVar(\"CONTRACT_DEFINITION_ID\");\n    expect(jsonData[\"@id\"]).to.eql(expectedId)\n});\n"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Get EDR DataAddress for TransferId",
+      "filename": "Get EDR DataAddress for TransferId.bru",
+      "seq": 12,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{CONSUMER_MANAGEMENT_URL}}/v3/edrs/{{TRANSFER_ID}}/dataaddress",
+        "method": "GET",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "req": "if(!bru.hasVar(\"TRANSFER_ID\")){\n    throw new Error('Transfer ID is not yet available, please execute request \"Initiate Transfer\" first!');\n}",
+          "res": "// get the authorization token and save it as an environment variable\nif(res.getStatus() < 300 && res.getStatus() >= 200){\n  //using the first authorization token found\n  const authorization = res.getBody().authorization;\n  bru.setVar(\"AUTHORIZATION\", authorization);\n  bru.setVar(\"PROVIDER_EDC_ENDPOINT\", res.getBody().endpoint);\n\n  bru.setVar(\"REFRESH_TOKEN\", res.getBody()[\"tx-auth:refreshToken\"])\n  bru.setVar(\"REFRESH_AUD\", res.getBody()[\"tx-auth:refreshAudience\"])\n  bru.setVar(\"REFRESH_ENDPOINT\", res.getBody()[\"tx-auth:refreshEndpoint\"])\n}"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Get Negotations By ID",
+      "filename": "Get Negotations By ID.bru",
+      "seq": 9,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{CONSUMER_MANAGEMENT_URL}}/v3/contractnegotiations/{{NEGOTIATION_ID}}",
+        "method": "GET",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "none",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "req": "const API_KEY_HEADER = 'X-Api-Key';\nconst URL_VAL=`${bru.getCollectionVar(\"CONSUMER_MANAGEMENT_URL\")}/v3/contractnegotiations/${bru.getCollectionVar(\"NEGOTIATION_ID\")}/state`;\nfunction delay(ms) {\n  return new Promise(resolve => setTimeout(resolve, ms));\n}\n\nasync function makeRequests() {\n  for (let i = 0; i < 10; i++) {\n    const response = await new Promise(resolve => {\n      await bru.sendRequest({\n        url: URL_VAL,\n        method: 'GET',\n        headers: {\n          ...req.getHeaders().toObject(),\n          [API_KEY_HEADER]: bru.getCollectionVar(\"API_KEY_PASSWORD\"),\n        },\n      }, async function(error, response) {\n        resolve(response);\n      });\n    });\n\n    var data = response.json();\n    if (data.state === \"FINALIZED\") {\n      break;\n    }\n    else {\n      await delay(500);\n    }\n  }\n}\nmakeRequests();\n",
+          "res": "test(\"Status code is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\nvar jsonData = res.getBody();\ntest(\"Get Negotiation \", function () {\n   expect(jsonData.state).to.eql(\"FINALIZED\");\n   bru.setVar(\"CONTRACT_AGREEMENT_ID\", jsonData.contractAgreementId);\n  \n});"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Get Policies by ID",
+      "filename": "Get Policies by ID.bru",
+      "seq": 4,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{PROVIDER_MANAGEMENT_URL}}/v3/policydefinitions/{{POLICY_ID}}",
+        "method": "GET",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "none",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test(\"Status code is 200\", function () {\n    expect(res.getStatus()).to.equal(200);\n});\ntest(\"Get Policy by ID\", function () {\n    var jsonData = res.getBody();\n    var expectedId = bru.getCollectionVar(\"POLICY_ID\");\n    expect(jsonData[\"@id\"]).to.eql(expectedId)\n});\n"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Get Transfer by ID",
+      "filename": "Get Transfer by ID.bru",
+      "seq": 11,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{CONSUMER_MANAGEMENT_URL}}/v3/transferprocesses/{{TRANSFER_ID}}",
+        "method": "GET",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "none",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "req": "const API_KEY_HEADER = 'X-Api-Key';\nconst URL_VAL=`${bru.getCollectionVar(\"CONSUMER_MANAGEMENT_URL\")}/v3/transferprocesses/${bru.getCollectionVar(\"TRANSFER_ID\")}/state`;\nfunction delay(ms) {\n  return new Promise(resolve => setTimeout(resolve, ms));\n}\n\nasync function makeRequests() {\n  for (let i = 0; i < 10; i++) {\n    const response = await new Promise(resolve => {\n      await bru.sendRequest({\n        url: URL_VAL,\n        method: 'GET',\n        headers: {\n          ...req.getHeaders().toObject(),\n          [API_KEY_HEADER]: bru.getCollectionVar(\"API_KEY_PASSWORD\"),\n        },\n      }, async function(error, response) {\n        resolve(response);\n      });\n    });\n\n    var data = response.json();\n    if (data.state === \"STARTED\") {\n      break;\n    }\n    else {\n      await delay(500);\n    }\n  }\n}\nmakeRequests();\n",
+          "res": "test(\"Status Code is 200\", function () {\n    expect(res.getStatus()).to.equal(200);\n});\nvar jsonData = res.getBody();\ntest(\"Get Transfer \", function () {\n expect(jsonData.state).to.eql(\"STARTED\");\n});"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Initiate Negotation",
+      "filename": "Initiate Negotation.bru",
+      "seq": 8,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{CONSUMER_MANAGEMENT_URL}}/v3/contractnegotiations",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n    \"@context\": [\n        \"https://w3id.org/edc/connector/management/v0.0.1\",\n        {\n            \"tx\": \"https://w3id.org/tractusx/v0.0.1/ns/\"\n        },\n        {\n            \"tx-auth\": \"https://w3id.org/tractusx/auth/\"\n        },\n        {\n            \"cx-policy\": \"https://w3id.org/catenax/policy/\"\n        }\n    ],\n    \"@type\": \"ContractRequest\",\n    \"counterPartyAddress\": \"{{PROVIDER_PROTOCOL_URL}}\",\n    \"protocol\": \"dataspace-protocol-http\",\n    \"counterPartyId\": \"{{PROVIDER_ID}}\",\n    \"policy\": {\n        \"@type\": \"Offer\",\n        \"@id\": \"{{OFFER_ID}}\",\n        \"assigner\": \"{{PROVIDER_ID}}\",\n        \"odrl:permission\": {\n            \"odrl:target\": \"{{ASSET_ID}}\",\n            \"odrl:action\": {\n                \"odrl:type\": \"USE\"\n            },\n            \"odrl:constraint\": {\n                \"odrl:or\": {\n                    \"odrl:leftOperand\": \"BusinessPartnerNumber\",\n                    \"odrl:operator\": {\n                        \"@id\": \"odrl:eq\"\n                    },\n                    \"odrl:rightOperand\": \"{{CONSUMER_ID}}\"\n                }\n            }\n        },\n        \"odrl:prohibition\": [],\n        \"odrl:obligation\": [],\n        \"target\": \"{{ASSET_ID}}\"\n    },\n    \"callbackAddresses\": []\n}",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test(\"Status code is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\nvar jsonData = res.getBody();\ntest(\"Initiated Negotiation\", function () {\n  bru.setVar(\"NEGOTIATION_ID\", jsonData[\"@id\"]);\n});"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Initiate Transfer",
+      "filename": "Initiate Transfer.bru",
+      "seq": 10,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{CONSUMER_MANAGEMENT_URL}}/v3/transferprocesses",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n    \"@context\": [\n        {\n            \"@vocab\": \"https://w3id.org/edc/v0.0.1/ns/\"\n        },\n        {\n            \"odrl\": \"http://www.w3.org/ns/odrl/2/\"\n        },\n        {\n            \"tx\": \"https://w3id.org/tractusx/v0.0.1/ns/\"\n        },\n        {\n            \"tx-auth\": \"https://w3id.org/tractusx/auth/\"\n        },\n        {\n            \"cx-policy\": \"https://w3id.org/catenax/policy/\"\n        }\n    ],\n    \"@type\": \"TransferRequest\",\n    \"assetId\": \"{{ASSET_ID}}\",\n    \"counterPartyAddress\": \"{{PROVIDER_PROTOCOL_URL}}\",\n    \"counterPartyId\": \"{{PROVIDER_ID}}\",\n    \"contractId\": \"{{CONTRACT_AGREEMENT_ID}}\",\n    \"dataDestination\": {\n        \"type\": \"HttpProxy\"\n    },\n    \"protocol\": \"dataspace-protocol-http\",\n    \"transferType\": \"HttpData-PULL\"\n}",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test(\"Status code is 200\", function () {\n  expect(res.getStatus()).to.equal(200);\n});\nvar jsonData = res.getBody();\ntest(\"Initiated Transfer \" , function () {\n  bru.setVar(\"TRANSFER_ID\", jsonData[\"@id\"]);\n});\n"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    },
+    {
+      "type": "http",
+      "name": "Query Catalog",
+      "filename": "Query Catalog.bru",
+      "seq": 7,
+      "settings": {
+        "encodeUrl": true,
+        "timeout": 0
+      },
+      "tags": [],
+      "examples": [],
+      "request": {
+        "url": "{{CONSUMER_MANAGEMENT_URL}}/v3/catalog/request",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Host",
+            "value": "localhost",
+            "enabled": true
+          }
+        ],
+        "params": [],
+        "body": {
+          "mode": "json",
+          "json": "{\n  \"@context\": [\n        \"https://w3id.org/edc/connector/management/v0.0.1\"\n    ],\n  \"@type\": \"CatalogRequest\",\n  \"counterPartyAddress\": \"{{PROVIDER_PROTOCOL_URL}}\",\n  \"counterPartyId\": \"{{PROVIDER_ID}}\",\n  \"protocol\": \"dataspace-protocol-http\",\n  \"querySpec\": {\n    \"offset\": 0,\n    \"limit\": 50\n  }\n}",
+          "formUrlEncoded": [],
+          "multipartForm": [],
+          "file": []
+        },
+        "script": {
+          "res": "test('Status code is 200', function () {\n    expect(res.getStatus()).to.equal(200);\n})\n\ntest(\"Query Catalog \", function () {\n    var jsonData = res.getBody();\n\n   var offer = jsonData['dcat:dataset'].find(dataset => dataset[\"@id\"] === bru.getCollectionVar(\"ASSET_ID\"));\n    expect(offer).to.not.be.null;\n    bru.setVar(\"OFFER_ID\", offer[\"odrl:hasPolicy\"][\"@id\"]);\n\n    var agentCard = offer.serviceOffering.details.agentCardWithoutUrl;\n    expect(agentCard).to.not.be.null;\n    bru.setVar(\"AGENT_CARD_JSON\", JSON.stringify(agentCard));\n});\n"
+        },
+        "vars": {},
+        "assertions": [],
+        "tests": "",
+        "docs": "",
+        "auth": {
+          "mode": "inherit"
+        }
+      }
+    }
+  ],
+  "environments": [],
+  "root": {
+    "request": {
+      "auth": {
+        "mode": "apikey",
+        "apikey": {
+          "key": "X-Api-Key",
+          "value": "{{API_KEY_PASSWORD}}",
+          "placement": "header"
+        }
+      },
+      "vars": {
+        "req": [
+          {
+            "name": "CONSUMER_MANAGEMENT_URL",
+            "value": "http://localhost/bob/management",
+            "enabled": true,
+            "local": false,
+            "uid": "RN2auXdwdPA7UfJN65XKF"
+          },
+          {
+            "name": "PROVIDER_PROTOCOL_URL",
+            "value": "http://alice-controlplane:8084/api/v1/dsp",
+            "enabled": true,
+            "local": false,
+            "uid": "maVzAYEWs2VCCYbW3vVbz"
+          },
+          {
+            "name": "PROVIDER_MANAGEMENT_URL",
+            "value": "http://localhost/alice/management",
+            "enabled": true,
+            "local": false,
+            "uid": "p6aZasakZjyB3h8kV1IB9"
+          },
+          {
+            "name": "ASSET_ID",
+            "value": "200",
+            "enabled": true,
+            "local": false,
+            "uid": "9USg7ejecqm3kFirSlXEh"
+          },
+          {
+            "name": "POLICY_ID",
+            "value": "200",
+            "enabled": true,
+            "local": false,
+            "uid": "wTPpZ9dlTgFeLxhKTWZ65"
+          },
+          {
+            "name": "CONTRACT_DEFINITION_ID",
+            "value": "200",
+            "enabled": true,
+            "local": false,
+            "uid": "tmrOxWr6SW6XD6iMUoB6x"
+          },
+          {
+            "name": "CONSUMER_ID",
+            "value": "BPNL000000000002",
+            "enabled": true,
+            "local": false,
+            "uid": "Ian0y4WDiEilrbmY31v6I"
+          },
+          {
+            "name": "PROVIDER_ID",
+            "value": "BPNL000000000001",
+            "enabled": true,
+            "local": false,
+            "uid": "Rp2OAe3Z3ZfYafj6T5Bb3"
+          },
+          {
+            "name": "EDC_NAMESPACE",
+            "value": "https://w3id.org/edc/v0.0.1/ns/",
+            "enabled": true,
+            "local": false,
+            "uid": "KrGBIsciHKDk0w7oyUZmk"
+          },
+          {
+            "name": "API_KEY_PASSWORD",
+            "value": "password",
+            "enabled": true,
+            "local": false,
+            "uid": "QAmCRwKoUZFEz0RKNntLc"
+          },
+          {
+            "name": "BACKEND_SERVICE",
+            "value": "http://localhost/data-service",
+            "enabled": true,
+            "local": false,
+            "uid": "FBUxjsBNeBD75FxwLIqYp"
+          },
+          {
+            "name": "BACKEND_SERVICE_PROTOCOL",
+            "value": "http://data-service-api:8080",
+            "enabled": true,
+            "local": false,
+            "uid": "JUBuxLwE8umwWzJmrQ2pH"
+          },
+          {
+            "name": "JSON_CONTENT",
+            "value": "{\"id\": 918704604,\"name\": \"agwng\",\"description\": \"oz\"}",
+            "enabled": true,
+            "local": false,
+            "uid": "83EIx8GMRscBfLPfZtyCB"
+          },
+          {
+            "name": "CONTENT_ID",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "SlHoko86JGBRcWLjPVsto"
+          },
+          {
+            "name": "OFFER_ID",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "MjdhFC1s7bEkTVKdnW6zs"
+          },
+          {
+            "name": "NEGOTIATION_ID",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "DaJ2j0TS1Wc1WG5MfVp8O"
+          },
+          {
+            "name": "TRANSFER_ID",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "d0tLyhkmmOrfAqSrTxJjC"
+          },
+          {
+            "name": "CONTRACT_AGREEMENT_ID",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "tZYGje9mpkybPgUw62cWe"
+          },
+          {
+            "name": "AUTHORIZATION",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "REWQ6PbbUjYaq4vt8VhgU"
+          },
+          {
+            "name": "REFRESH_TOKEN",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "ryPsCx23R3w0M0NHd9IZf"
+          },
+          {
+            "name": "REFRESH_AUD",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "qDWtdvuxno0R0dIFXiJ89"
+          },
+          {
+            "name": "REFRESH_ENDPOINT",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "NChI2aHRreD7GyiOKtl69"
+          },
+          {
+            "name": "PROVIDER_PUBLIC_URL",
+            "value": "http://localhost/alice/api/public",
+            "enabled": true,
+            "local": false,
+            "uid": "hkgMCnsc6F6S0OUONWe5m"
+          },
+          {
+            "name": "AGENT_CARD_WITHOUT_URL",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "fuOz3IcLidv8ecE25A2HR"
+          },
+          {
+            "name": "AGENT_CARD_JSON",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "VQyL9FyV0iH3YJlMf8spN"
+          },
+          {
+            "name": "CONSUMER_CLIENT_URL",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "8GTsqMO4S3DMWU4dkfOZt"
+          },
+          {
+            "name": "PROVIDER_EDC_ENDPOINT",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "vsHCG7EBWQDi8EebtqN6g"
+          },
+          {
+            "name": "AGENT_CARD_JSON_ESC",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "30TnmJZw8hqqGP0qhNb9I"
+          },
+          {
+            "name": "AGENT_CARD_JSON2",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "J6MXcVHXfXBD6nsLBYz0m"
+          },
+          {
+            "name": "AGENT_CARD_JSON3",
+            "value": "",
+            "enabled": true,
+            "local": false,
+            "uid": "yNxEdgdJJIqJUCkAq6pRf"
+          }
+        ]
+      }
+    },
+    "meta": {
+      "name": "AI Agent KIT"
+    }
+  },
+  "brunoConfig": {
+    "version": "1",
+    "name": "AI Agent KIT",
+    "type": "collection",
+    "ignore": [
+      "node_modules",
+      ".git"
+    ],
+    "size": 0.015094757080078125,
+    "filesCount": 14
+  }
+}

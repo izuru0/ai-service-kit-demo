@@ -1,0 +1,11 @@
+FROM python:3.10-slim
+WORKDIR /app
+# 必要なファイルをコピー
+COPY requirements.txt /app/
+RUN pip install --no-cache-dir -r requirements.txt
+# エージェントコードをコピー
+COPY __main__.py /app/
+COPY agent_executor.py /app/
+EXPOSE 9999
+CMD ["python", "__main__.py"]
+

@@ -1,0 +1,9 @@
+a2a-sdk>=0.3.0
+fastapi>=0.104.0
+httpx>=0.28.1
+pydantic>=2.11.4
+python-dotenv>=1.1.0
+sse-starlette>=2.3.5
+starlette>=0.46.2
+uvicorn>=0.34.2
+
